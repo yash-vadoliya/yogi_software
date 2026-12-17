@@ -1,0 +1,72 @@
+{
+  "name": "yogi",
+  "productName": "yogi",
+  "version": "1.0.1",
+  "description": "Yogi Orthopaedic Appliances",
+  "main": "src/index.js",
+  "private": true,
+  "scripts": {
+    "start": "electron-forge start",
+    "package": "electron-forge package",
+    "make": "npm run build:css && electron-forge make",
+    "publish": "electron-forge publish",
+    "lint": "echo \"No linting configured\"",
+    "build:css": "npx @tailwindcss/cli -i ./src/css/index.css -o ./src/css/output.css",
+    "watch:css": "npx @tailwindcss/cli -i ./src/css/index.css -o ./src/css/output.css --watch",
+    "dist": "npm run build:css && electron-builder --win"
+  },
+  "build": {
+    "appId": "com.yogi.app",
+    "productName": "yogi",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "src/assets/Yogi256.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "src/assets/Yogi256.ico",
+      "uninstallerIcon": "src/assets/Yogi256.ico",
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Yogi Orthopaedic"
+    }
+  },
+  "keywords": [],
+  "author": {
+    "name": "Yash Vadoliya",
+    "email": "vadoliyayash1409@gmail.com"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "electron-squirrel-startup": "^1.0.1"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "^7.11.2",
+    "@electron-forge/maker-deb": "^7.11.2",
+    "@electron-forge/maker-rpm": "^7.11.2",
+    "@electron-forge/maker-squirrel": "^7.11.2",
+    "@electron-forge/maker-zip": "^7.11.2",
+    "@electron-forge/plugin-auto-unpack-natives": "^7.11.2",
+    "@electron-forge/plugin-fuses": "^7.11.2",
+    "@electron/fuses": "^1.8.0",
+    "@tailwindcss/cli": "^4.3.3",
+    "electron": "44.3.0",
+    "electron-builder": "^26.15.3",
+    "tailwindcss": "^4.3.3"
+  }
+}

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bill Print Preview — Yogi Orthopaedic Appliances</title>
+  <link rel="stylesheet" href="../css/output.css">
+  <link rel="stylesheet" href="../css/app.css">
+  <link rel="icon" type="image/x-icon" href="../assets/yogi.ico">
+</head>
+
+<body class="h-screen flex flex-col bg-slate-800 text-white overflow-hidden font-sans">
+
+  <header class="px-5 py-3 bg-sidebar border-b border-sidebar-border flex flex-wrap items-center justify-between gap-3 shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-8 h-8 rounded-full bg-white p-0.5 flex items-center justify-center shrink-0">
+        <img src="../assets/image.png" alt="Logo" class="w-7 h-7 rounded-full object-contain">
+      </div>
+      <div class="min-w-0">
+        <h1 id="previewTitle" class="text-sm font-bold text-white truncate">Invoice Print Preview</h1>
+        <p class="text-[11px] text-teal-200/80">A4 Print-Ready Preview · Yogi Orthopaedic Appliances</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <button id="savePdfBtn" type="button" onclick="handleSavePdf()"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 cursor-pointer">
+        Save PDF
+      </button>
+      <button id="printNowBtn" type="button" onclick="handlePrintNow()"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-primary hover:bg-primary-active text-white text-xs font-semibold shadow-sm cursor-pointer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+          <polyline points="6 9 6 2 18 2 18 9"/>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        Print Now
+      </button>
+      <button type="button" onclick="window.close()"
+        class="px-3 py-2 rounded-sm bg-white/10 hover:bg-red-500/30 text-slate-200 hover:text-white text-xs font-semibold cursor-pointer">
+        Close
+      </button>
+    </div>
+  </header>
+
+  <div id="statusBar" class="hidden px-5 py-2 bg-emerald-900 text-emerald-100 text-xs font-medium border-b border-emerald-700"></div>
+
+  <main class="flex-1 bg-slate-700 p-3 sm:p-5 overflow-hidden">
+    <iframe id="pdfFrame" class="w-full h-full rounded-md bg-white shadow-xl border border-slate-600"></iframe>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const pdfPath = params.get('pdf');
+    const title = params.get('title');
+
+    if (title) {
+      document.getElementById('previewTitle').textContent = title;
+      document.title = `${title} — Print Preview`;
+    }
+
+    if (pdfPath) {
+      const normalized = pdfPath.replace(/\\/g, '/');
+      const fileUrl = normalized.startsWith('/') ? `file://${normalized}` : `file:///${normalized}`;
+      document.getElementById('pdfFrame').src = `${fileUrl}#toolbar=1&navpanes=0&view=FitH`;
+    }
+
+    async function handlePrintNow() {
+      if (typeof require !== 'function') {
+        window.print();
+        return;
+      }
+      const btn = document.getElementById('printNowBtn');
+      btn.disabled = true;
+      try {
+        const { ipcRenderer } = require('electron');
+        await ipcRenderer.invoke('print-current-bill');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleSavePdf() {
+      if (typeof require !== 'function') return;
+      const { ipcRenderer } = require('electron');
+      const res = await ipcRenderer.invoke('save-current-preview-pdf', {
+        filename: `${(title || 'Yogi-Orthopaedic-Invoice').replace(/[^a-z0-9-_]+/gi, '-')}.pdf`
+      });
+      if (!res?.canceled && res?.filePath) {
+        const bar = document.getElementById('statusBar');
+        bar.textContent = `Saved PDF: ${res.filePath}`;
+        bar.classList.remove('hidden');
+      }
+    }
+  </script>
+</body>
+
+</html>

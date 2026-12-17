@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patients & Chalans — Yogi Orthopaedic Appliances</title>
+  <link rel="stylesheet" href="../css/output.css">
+  <link rel="stylesheet" href="../css/app.css">
+  <link rel="icon" type="image/x-icon" href="../assets/yogi.ico">
+</head>
+
+<body class="min-h-screen bg-canvas text-ink font-sans flex flex-col lg:flex-row">
+
+  <app-header></app-header>
+
+  <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+    <main class="flex-1 w-full max-w-7xl mx-auto px-5 sm:px-8 py-8">
+
+      <!-- Page Header -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-hairline">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-primary">Orthopaedic Chalan Register</span>
+          <h1 class="text-2xl sm:text-3xl font-bold text-ink mt-1">Patients & Appliances</h1>
+          <p class="mt-1 text-sm text-muted">Manage patient chalans, appliance prescriptions, GST billing, PDF bills & photos.</p>
+        </div>
+        <button onclick="openForm()"
+          class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold px-5 py-3 rounded-sm transition-colors shadow-sm cursor-pointer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+            <path d="M12 5v14"/><path d="M5 12h14"/>
+          </svg>
+          New Patient Chalan
+        </button>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="mt-6 grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div class="bg-surface border border-hairline rounded-md p-5 shadow-card">
+          <p class="text-xs font-semibold uppercase tracking-wider text-muted">Total Chalans</p>
+          <p id="totalPatients" class="mt-2 text-3xl font-bold text-ink">0</p>
+          <p id="genderBreakdown" class="mt-1 text-xs text-muted">Male: 0 · Female: 0</p>
+        </div>
+        <div class="bg-surface border border-hairline rounded-md p-5 shadow-card">
+          <p class="text-xs font-semibold uppercase tracking-wider text-muted">Total Billing</p>
+          <p id="totalRevenue" class="mt-2 text-3xl font-bold text-primary">₹0</p>
+          <p id="remainingSummary" class="mt-1 text-xs text-muted">Remaining due: ₹0</p>
+        </div>
+        <div class="bg-surface border border-hairline rounded-md p-5 shadow-card">
+          <p class="text-xs font-semibold uppercase tracking-wider text-muted">Follow-ups Set</p>
+          <p id="reminderPatients" class="mt-2 text-3xl font-bold text-ink">0</p>
+          <p class="mt-1 text-xs text-muted">Patients with reminder date</p>
+        </div>
+        <div class="bg-surface border border-hairline rounded-md p-5 shadow-card">
+          <p class="text-xs font-semibold uppercase tracking-wider text-muted">Clinical Photos</p>
+          <p id="totalPhotosCount" class="mt-2 text-3xl font-bold text-ink">0</p>
+          <p class="mt-1 text-xs text-muted">Attached X-rays & fitting files</p>
+        </div>
+      </div>
+
+      <!-- Search & Appliance Filter Bar -->
+      <div class="mt-6 bg-surface border border-hairline rounded-md p-5 shadow-card space-y-4">
+        <div class="flex flex-col lg:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted">
+              <circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>
+            </svg>
+            <input id="searchInput" type="search"
+              placeholder="Search by chalan #, patient name, mobile, city, requirement or Dr. name..."
+              class="field-input pl-10">
+          </div>
+          <div class="flex flex-wrap sm:flex-nowrap gap-3">
+            <select id="genderFilter" class="field-input sm:w-40">
+              <option value="">All genders</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="others">Others</option>
+            </select>
+            <select id="sortFilter" class="field-input sm:w-48">
+              <option value="newest">Newest Chalan</option>
+              <option value="cost_desc">Highest Billing (₹)</option>
+              <option value="remind_asc">Nearest Follow-up</option>
+              <option value="name_asc">Name (A–Z)</option>
+            </select>
+            <button onclick="resetFilters()"
+              class="px-4 py-2.5 text-sm font-semibold text-muted hover:text-ink bg-surface-soft border border-hairline rounded-sm hover:border-border-strong transition-colors cursor-pointer">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Orthopaedic Category Filter Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap gap-2" id="quickFilterChips">
+            <button type="button" data-chip="" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-primary text-white">All Records</button>
+            <button type="button" data-chip="knee" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-soft border border-hairline text-body hover:border-primary">Knee / Ligament</button>
+            <button type="button" data-chip="back" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-soft border border-hairline text-body hover:border-primary">Back / Lumbar</button>
+            <button type="button" data-chip="wrist" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-soft border border-hairline text-body hover:border-primary">Wrist / Arm</button>
+            <button type="button" data-chip="ankle" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-soft border border-hairline text-body hover:border-primary">Ankle / Foot</button>
+            <button type="button" data-chip="hip" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-soft border border-hairline text-body hover:border-primary">Hip / Prosthetic</button>
+          </div>
+          <p id="resultCount" class="text-xs font-semibold text-muted">0 patients</p>
+        </div>
+      </div>
+
+      <!-- Patient Chalan Directory Table -->
+      <div class="mt-6 bg-surface border border-hairline rounded-md shadow-card overflow-hidden">
+        <div class="hidden lg:grid grid-cols-[1.8fr_1.2fr_1.4fr_1.1fr_1fr_auto] gap-4 px-6 py-3.5 bg-surface-soft border-b border-hairline text-xs font-bold uppercase tracking-wider text-muted">
+          <span>Patient & Chalan</span>
+          <span>Contact & City</span>
+          <span>Orthopaedic Requirement</span>
+          <span>Billing & Balance</span>
+          <span>Follow-up</span>
+          <span class="text-right">Actions</span>
+        </div>
+
+        <div id="customersTableBody" class="divide-y divide-hairline"></div>
+
+        <div id="emptyState" class="hidden py-20 text-center px-6">
+          <p class="text-lg font-bold text-ink">No patient chalans found</p>
+          <p class="text-sm text-muted mt-1.5">Try clearing your search or click "New Patient Chalan" to add a record.</p>
+        </div>
+      </div>
+
+    </main>
+
+    <app-footer></app-footer>
+  </div>
+
+  <!-- Patient Chalan Details Modal -->
+  <div id="detailsModal" class="hidden fixed inset-0 bg-scrim/60 flex items-center justify-center p-4 z-50">
+    <div class="bg-surface rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-xl border border-hairline">
+      <div class="flex items-center justify-between gap-4 px-6 sm:px-8 py-5 bg-sidebar text-white shrink-0">
+        <div class="flex items-center gap-4 min-w-0">
+          <div id="detailsAvatar"
+            class="w-12 h-12 rounded-full bg-white/15 border border-white/25 text-white flex items-center justify-center font-bold text-base shrink-0">
+          </div>
+          <div class="min-w-0">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Yogi Orthopaedic · Patient Chalan</span>
+            <h3 id="detailsName" class="text-xl font-bold text-white truncate">Patient Name</h3>
+            <p id="detailsId" class="text-xs text-slate-300">Chalan #—</p>
+          </div>
+        </div>
+        <button onclick="closeDetails()" class="no-print p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors shrink-0 cursor-pointer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">
+            <path d="M18 6 6 18"/><path d="M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="detailsBody" class="px-6 sm:px-8 py-6 space-y-6 overflow-y-auto flex-1"></div>
+
+      <div id="detailsFooterActions" class="no-print px-6 sm:px-8 py-4 bg-surface-soft border-t border-hairline flex flex-wrap items-center justify-between gap-3 shrink-0">
+      </div>
+    </div>
+  </div>
+
+  <!-- Orthopaedic Tax Invoice / Bill Modal (Print, Save/Share PDF, Send via WhatsApp) -->
+  <div id="billModal" class="hidden fixed inset-0 bg-scrim/60 flex items-center justify-center p-4 z-50">
+    <div class="bg-surface rounded-xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl border border-hairline">
+      <div class="no-print flex items-center justify-between px-6 py-4 bg-sidebar text-white shrink-0">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Yogi Orthopaedic Billing</span>
+          <h3 id="billModalTitle" class="text-lg font-bold text-white">Patient Invoice / Bill</h3>
+        </div>
+        <button onclick="closeBillModal()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">
+            <path d="M18 6 6 18"/><path d="M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="billPrintArea" class="px-6 sm:px-10 py-6 overflow-y-auto flex-1 bg-white text-ink"></div>
+
+      <!-- PDF Save Feedback Banner -->
+      <div id="billPdfStatus" class="no-print hidden px-6 py-3 bg-emerald-50 border-t border-emerald-200 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-900">
+        <span id="billPdfStatusText" class="font-medium truncate">PDF saved.</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="openSavedPdf()" class="px-3 py-1.5 rounded-sm bg-white border border-emerald-300 font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer">Open PDF</button>
+          <button type="button" onclick="revealSavedPdf()" class="px-3 py-1.5 rounded-sm bg-emerald-700 text-white font-semibold hover:bg-emerald-800 cursor-pointer">Open Folder to Share</button>
+        </div>
+      </div>
+
+      <div id="billFooterActions" class="no-print px-6 py-4 bg-surface-soft border-t border-hairline flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <button type="button" onclick="closeBillModal()"
+          class="px-4 py-2.5 rounded-sm border border-hairline bg-surface hover:border-border-strong text-muted hover:text-ink text-sm font-semibold cursor-pointer">
+          Close
+        </button>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="printBill()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm border border-hairline bg-surface hover:border-ink text-ink text-sm font-semibold cursor-pointer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+              <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            Print Bill
+          </button>
+          <button id="saveBillPdfBtn" type="button" onclick="saveAndShareBillPdf()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-ink hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/>
+            </svg>
+            Save / Share PDF
+          </button>
+          <button type="button" onclick="sendBillViaWhatsApp()"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-primary hover:bg-primary-active text-white text-sm font-semibold cursor-pointer shadow-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            Send via WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Patient Chalan Modal -->
+  <div id="formModal" class="hidden fixed inset-0 bg-scrim/60 flex items-center justify-center p-4 z-50">
+    <div class="bg-surface rounded-xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl border border-hairline">
+      <div class="flex items-center justify-between px-6 sm:px-8 py-5 bg-sidebar text-white shrink-0">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Yogi Orthopaedic Shop</span>
+          <h3 id="formTitle" class="text-xl font-bold text-white mt-0.5">New Patient Chalan</h3>
+        </div>
+        <button onclick="closeForm()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">
+            <path d="M18 6 6 18"/><path d="M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="customerForm" class="px-6 sm:px-8 py-6 space-y-6 overflow-y-auto" onsubmit="handleFormSubmit(event)">
+        <div id="formFields" class="space-y-6"></div>
+
+        <!-- 4th Menu / Section: Billing & GST Calculator -->
+        <div class="border-t border-hairline pt-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-primary">4. Billing, GST & Advance Payment (₹)</h4>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-muted mr-1">Quick GST:</span>
+              <button type="button" onclick="applyQuickGst(0)" class="gst-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-surface-soft border border-hairline text-body hover:border-primary cursor-pointer">0%</button>
+              <button type="button" onclick="applyQuickGst(5)" class="gst-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-surface-soft border border-hairline text-body hover:border-primary cursor-pointer">5%</button>
+              <button type="button" onclick="applyQuickGst(12)" class="gst-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-surface-soft border border-hairline text-body hover:border-primary cursor-pointer">12%</button>
+              <button type="button" onclick="applyQuickGst(18)" class="gst-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-surface-soft border border-hairline text-body hover:border-primary cursor-pointer">18%</button>
+              <button type="button" onclick="applyQuickGst(28)" class="gst-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-surface-soft border border-hairline text-body hover:border-primary cursor-pointer">28%</button>
+            </div>
+          </div>
+
+          <div class="rounded-md border border-hairline bg-surface-soft/60 p-5 space-y-4">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label for="billProductAmount" class="block text-xs font-semibold text-body mb-1.5">Product Amount (₹)</label>
+                <input id="billProductAmount" name="product_amount" type="number" step="0.01" min="0" value="0"
+                  oninput="recalculateBilling('percent')" class="field-input" placeholder="0.00">
+              </div>
+              <div>
+                <label for="billGstPercent" class="block text-xs font-semibold text-body mb-1.5">GST (%)</label>
+                <input id="billGstPercent" name="gst_percent" type="number" step="0.01" min="0" max="100" value="0"
+                  oninput="recalculateBilling('percent')" class="field-input" placeholder="0">
+              </div>
+              <div>
+                <label for="billGstAmount" class="block text-xs font-semibold text-body mb-1.5">GST Amount (₹)</label>
+                <input id="billGstAmount" name="gst_amount" type="number" step="0.01" min="0" value="0"
+                  oninput="recalculateBilling('gst_amount')" class="field-input" placeholder="0.00">
+              </div>
+              <div>
+                <label for="billServiceCharge" class="block text-xs font-semibold text-body mb-1.5">Service Charge (₹)</label>
+                <input id="billServiceCharge" name="service_charge" type="number" step="0.01" min="0" value="0"
+                  oninput="recalculateBilling('service')" class="field-input" placeholder="0.00">
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-4 pt-2 border-t border-hairline">
+              <div>
+                <label for="billTotalAmount" class="block text-xs font-bold text-ink mb-1.5">Total Amount (₹)</label>
+                <input id="billTotalAmount" name="total_amount" type="number" step="0.01" min="0" value="0" readonly
+                  class="field-input bg-surface-strong font-bold text-ink cursor-default">
+              </div>
+              <div>
+                <label for="billAdvanceAmount" class="block text-xs font-semibold text-body mb-1.5">Advance Billing / Paid (₹)</label>
+                <input id="billAdvanceAmount" name="advance_amount" type="number" step="0.01" min="0" value="0"
+                  oninput="recalculateBilling('advance')" class="field-input" placeholder="0.00">
+              </div>
+              <div>
+                <label for="billRemainingAmount" class="block text-xs font-bold text-primary mb-1.5">Remaining Amount (₹)</label>
+                <input id="billRemainingAmount" name="remaining_amount" type="number" step="0.01" min="0" value="0" readonly
+                  class="field-input bg-primary-soft border-teal-200 font-bold text-primary cursor-default">
+              </div>
+            </div>
+
+            <!-- Live Visual Billing Summary -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-hairline text-xs">
+              <div class="text-body space-x-2">
+                <span>Product: <strong id="calcSummaryProduct">₹0</strong></span>
+                <span>+</span>
+                <span>GST: <strong id="calcSummaryGst">₹0</strong></span>
+                <span>+</span>
+                <span>Service: <strong id="calcSummaryService">₹0</strong></span>
+                <span>=</span>
+                <span class="text-ink font-bold">Total: <strong id="calcSummaryTotal">₹0</strong></span>
+                <span class="text-muted">− Advance: <strong id="calcSummaryAdvance">₹0</strong></span>
+              </div>
+              <span id="calcPaymentStatusPill" class="px-3 py-1 rounded-full font-bold bg-surface-strong text-muted">
+                No Billing Entered
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <datalist id="orthopaedicSuggestions">
+          <option value="Knee Ligament Brace">
+          <option value="Knee Replacement Support">
+          <option value="Lumbar Support Belt">
+          <option value="Back Pain Brace">
+          <option value="Wrist Splint">
+          <option value="Ankle Binder / Walker">
+          <option value="Cervical Collar">
+          <option value="Hip Spica / Support">
+          <option value="Custom Prosthetic Limb">
+          <option value="Elbow / Shoulder Immobilizer">
+          <option value="Walking Stick / Crutches">
+        </datalist>
+
+        <!-- Existing Uploaded Photos (when editing) -->
+        <div id="existingImagesSection" class="hidden border-t border-hairline pt-6">
+          <label class="block text-sm font-bold text-ink mb-3">Saved Clinical / X-ray Photos</label>
+          <div id="existingImagesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+
+        <!-- Upload / Capture New Photos -->
+        <div class="border-t border-hairline pt-6">
+          <label class="block text-sm font-bold text-ink mb-1">Attach Clinical / Fitting Photos</label>
+          <p class="text-xs text-muted mb-3">Upload X-rays, prescriptions, or appliance fitting photos (saved securely to server).</p>
+
+          <div class="flex flex-wrap gap-3">
+            <label for="imagesInput"
+              class="inline-flex items-center gap-2 border border-hairline bg-surface-soft text-ink text-sm font-semibold px-4 py-2.5 cursor-pointer hover:border-primary rounded-sm transition-colors">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-primary">
+                <path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/>
+              </svg>
+              Choose Images
+            </label>
+            <input id="imagesInput" type="file" accept="image/*" multiple class="hidden" onchange="handleImageSelect(event)">
+            <button type="button" onclick="startCamera()"
+              class="inline-flex items-center gap-2 border border-hairline bg-surface-soft text-ink text-sm font-semibold px-4 py-2.5 cursor-pointer hover:border-primary rounded-sm transition-colors">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-primary">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              Capture Camera Photo
+            </button>
+          </div>
+
+          <div id="cameraPanel" class="hidden mt-4 border border-hairline p-4 rounded-md bg-surface-soft max-w-sm">
+            <video id="cameraPreview" autoplay playsinline class="w-full bg-black rounded-sm"></video>
+            <canvas id="cameraCanvas" class="hidden"></canvas>
+            <div class="flex justify-end gap-2 mt-3">
+              <button type="button" onclick="cancelCamera()"
+                class="text-xs font-semibold text-muted hover:text-ink px-3 py-2">Cancel</button>
+              <button type="button" onclick="capturePhoto()"
+                class="bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold px-4 py-2 rounded-sm">Capture</button>
+            </div>
+          </div>
+
+          <div id="imageErrors" class="mt-2 text-xs text-error-text space-y-1"></div>
+          <div id="imagePreview" class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div id="formErrorBanner" class="hidden rounded-sm bg-red-50 border border-red-200 px-4 py-3 text-sm text-error-text font-medium"></div>
+
+        <div class="flex flex-wrap justify-end gap-3 pt-4 border-t border-hairline">
+          <button type="button" onclick="closeForm()"
+            class="px-5 py-2.5 text-sm font-semibold text-muted hover:text-ink border border-hairline rounded-sm cursor-pointer">Cancel</button>
+          <button id="savePatientBtn" type="submit" onclick="submitIntent = 'save'"
+            class="inline-flex items-center gap-2 bg-ink hover:bg-slate-800 text-white text-sm font-semibold px-5 py-2.5 rounded-sm transition-colors shadow-sm cursor-pointer">
+            Save Chalan
+          </button>
+          <button id="saveAndBillBtn" type="submit" onclick="submitIntent = 'bill'"
+            class="inline-flex items-center gap-2 bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold px-6 py-2.5 rounded-sm transition-colors shadow-sm cursor-pointer">
+            Save & Create Bill
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../api.config.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/footer.js"></script>
+  <script src="../components/auto-sync.js"></script>
+  <script src="../components/bill-template.js"></script>
+
+  <script>
+    const FORM_FIELDS = [
+      { key: 'name', label: 'Patient Name', input: 'text', required: true, placeholder: 'Full name of patient' },
+      { key: 'mobile', label: 'Mobile Number', input: 'tel', placeholder: '10-digit mobile' },
+      { key: 'age', label: 'Age (Years)', input: 'number', placeholder: 'e.g. 42' },
+      { key: 'gender', label: 'Gender', input: 'select', options: ['male', 'female', 'others'] },
+      { key: 'city', label: 'City / Town', input: 'text', placeholder: 'e.g. Rajkot' },
+      { key: 'address', label: 'Residential Address', input: 'textarea', placeholder: 'Street, area, landmark' },
+      { key: 'problem_type', label: 'Orthopaedic Requirement / Appliance', input: 'text', list: 'orthopaedicSuggestions', placeholder: 'e.g. Knee Ligament Brace, Lumbar Belt...' },
+      { key: 'doc_name', label: 'Referring Doctor', input: 'text', placeholder: 'e.g. Dr. Mehta' },
+      { key: 'remark', label: 'Clinical / Fitting Remark', input: 'textarea', placeholder: 'Measurements, size, fitting notes...' },
+      { key: 'date', label: 'Chalan Date', input: 'date' },
+      { key: 'set_remind_date', label: 'Follow-up Reminder Date', input: 'date' },
+    ];
+
+    const FIELD_BY_KEY = Object.fromEntries(FORM_FIELDS.map(f => [f.key, f]));
+
+    const FIELD_GROUPS = [
+      { title: '1. Patient & Contact Info', fields: ['mobile', 'age', 'gender', 'city', 'address'] },
+      { title: '2. Orthopaedic Assessment & Prescription', fields: ['problem_type', 'doc_name', 'remark'] },
+      { title: '3. Schedule', fields: ['date', 'set_remind_date'] },
+    ];
+
+    const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
+    const BILLING_CACHE_KEY = 'yogi_billing_cache_v1';
+
+    let submitIntent = 'save';
+    let currentBillCustomer = null;
+    let currentBillSheetHtml = '';
+    let lastSavedPdfPath = '';
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function initials(name) {
+      return (name || '?').trim().split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+    }
+
+    function formatInr(amount) {
+      const num = Number(amount || 0);
+      const hasDecimals = Math.abs(num - Math.round(num)) > 0.001;
+      return '₹' + num.toLocaleString('en-IN', {
+        minimumFractionDigits: hasDecimals ? 2 : 0,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    function todayIsoDate() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function getCurrentUser() {
+      try {
+        return JSON.parse(localStorage.getItem('yogi_user') || 'null') || null;
+      } catch {
+        return null;
+      }
+    }
+
+    function canDeleteRecords() {
+      const user = getCurrentUser();
+      return user && String(user.role).toLowerCase() === 'superadmin';
+    }
+
+    function loadBillingCache() {
+      try {
+        return JSON.parse(localStorage.getItem(BILLING_CACHE_KEY) || '{}') || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveBillingCacheEntry(chalanId, billing) {
+      if (!chalanId) return;
+      const cache = loadBillingCache();
+      cache[String(chalanId)] = billing;
+      localStorage.setItem(BILLING_CACHE_KEY, JSON.stringify(cache));
+    }
+
+    function normalizeCustomerBilling(c) {
+      const serverProduct = Number(c.product_amount ?? 0);
+      const serverGstPct = Number(c.gst_percent ?? 0);
+      const serverGstAmt = Number(c.gst_amount ?? 0);
+      const serverService = Number(c.service_charge ?? 0);
+      const serverTotal = Number(c.total_amount ?? 0);
+      const serverAdvance = Number(c.advance_amount ?? 0);
+      const serverRemaining = Number(c.remaining_amount ?? 0);
+      const legacyCosting = Number(c.costing ?? 0);
+
+      if (serverTotal > 0 || serverProduct > 0 || serverService > 0 || serverAdvance > 0) {
+        return {
+          product_amount: serverProduct,
+          gst_percent: serverGstPct,
+          gst_amount: serverGstAmt,
+          service_charge: serverService,
+          total_amount: serverTotal,
+          advance_amount: serverAdvance,
+          remaining_amount: serverRemaining,
+        };
+      }
+
+      const cached = loadBillingCache()[String(c.chalan_id)];
+      if (cached && (Number(cached.total_amount || 0) > 0 || Number(cached.product_amount || 0) > 0)) {
+        return {
+          product_amount: Number(cached.product_amount || 0),
+          gst_percent: Number(cached.gst_percent || 0),
+          gst_amount: Number(cached.gst_amount || 0),
+          service_charge: Number(cached.service_charge || 0),
+          total_amount: Number(cached.total_amount || 0),
+          advance_amount: Number(cached.advance_amount || 0),
+          remaining_amount: Number(cached.remaining_amount || 0),
+        };
+      }
+
+      return {
+        product_amount: legacyCosting,
+        gst_percent: 0,
+        gst_amount: 0,
+        service_charge: 0,
+        total_amount: legacyCosting,
+        advance_amount: 0,
+        remaining_amount: legacyCosting,
+      };
+    }
+
+    function getReminderBadge(dateString) {
+      if (!dateString) return { label: 'No reminder', cls: 'text-muted' };
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(`${dateString}T00:00:00`);
+      target.setHours(0, 0, 0, 0);
+      const diff = Math.round((target - today) / 86400000);
+      if (diff < 0) return { label: 'Overdue', cls: 'text-error-text font-bold' };
+      if (diff === 0) return { label: 'Due Today', cls: 'text-amber-700 font-bold' };
+      return { label: 'Scheduled', cls: 'text-emerald-700 font-semibold' };
+    }
+
+    const ICONS = {
+      edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+      trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>`,
+      chat: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
+      eye: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      bill: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2V2l-3 2-3-2-3 2-3-2-3 2Z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>`,
+    };
+
+    let allCustomers = [];
+    let lastCustomersSignature = '';
+    let activeChip = '';
+    let editingId = null;
+    let selectedImages = [];
+    let editingExistingImages = [];
+
+    async function getCustomers(force = false) {
+      if (!force && allCustomers.length) return allCustomers;
+      const res = await fetch(`${BASE_URL}/customers`);
+      if (!res.ok) throw new Error(`API returned ${res.status}`);
+      const raw = await res.json();
+      lastCustomersSignature = typeof computeDataSignature === 'function' ? computeDataSignature(raw) : '';
+      allCustomers = raw.map(c => ({ ...c, ...normalizeCustomerBilling(c) }));
+      return allCustomers;
+    }
+
+    async function syncCustomersInBackground() {
+      const res = await fetch(`${BASE_URL}/customers`);
+      if (!res.ok) return;
+      const raw = await res.json();
+      const sig = typeof computeDataSignature === 'function' ? computeDataSignature(raw) : '';
+      if (sig && sig === lastCustomersSignature) return;
+      lastCustomersSignature = sig;
+      allCustomers = raw.map(c => ({ ...c, ...normalizeCustomerBilling(c) }));
+      await renderTable(false);
+    }
+
+    async function renderTable(forceFetch = true) {
+      const body = document.getElementById('customersTableBody');
+      const empty = document.getElementById('emptyState');
+      const search = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+      const gender = document.getElementById('genderFilter')?.value || '';
+      const sortBy = document.getElementById('sortFilter')?.value || 'newest';
+
+      let rows;
+      try {
+        rows = await getCustomers(forceFetch);
+      } catch {
+        body.innerHTML = '';
+        empty.classList.remove('hidden');
+        empty.querySelector('p:first-child').textContent = 'Could not load patient chalans';
+        empty.querySelector('p:last-child').textContent = `Check that the backend server at ${BASE_URL} is running.`;
+        return;
+      }
+
+      const filtered = rows.filter(c => {
+        const text = [c.chalan_id, c.name, c.mobile, c.city, c.problem_type, c.doc_name, c.remark].join(' ').toLowerCase();
+        const matchesSearch = !search || text.includes(search);
+        const matchesGender = !gender || c.gender === gender;
+        const matchesChip = !activeChip || (c.problem_type || '').toLowerCase().includes(activeChip) || (c.remark || '').toLowerCase().includes(activeChip);
+        return matchesSearch && matchesGender && matchesChip;
+      });
+
+      const sorted = [...filtered].sort((a, b) => {
+        if (sortBy === 'cost_desc') return Number(b.total_amount || b.costing || 0) - Number(a.total_amount || a.costing || 0);
+        if (sortBy === 'name_asc') return String(a.name || '').localeCompare(String(b.name || ''));
+        if (sortBy === 'remind_asc') {
+          if (!a.set_remind_date && !b.set_remind_date) return 0;
+          if (!a.set_remind_date) return 1;
+          if (!b.set_remind_date) return -1;
+          return new Date(a.set_remind_date) - new Date(b.set_remind_date);
+        }
+        return Number(b.chalan_id) - Number(a.chalan_id);
+      });
+
+      const maleCount = rows.filter(c => c.gender === 'male').length;
+      const femaleCount = rows.filter(c => c.gender === 'female').length;
+      const totalBilling = rows.reduce((sum, c) => sum + Number(c.total_amount || c.costing || 0), 0);
+      const totalRemaining = rows.reduce((sum, c) => sum + Number(c.remaining_amount || 0), 0);
+      const photoTotal = rows.reduce((sum, c) => sum + (Array.isArray(c.customer_images) ? c.customer_images.length : 0), 0);
+
+      document.getElementById('totalPatients').textContent = rows.length;
+      document.getElementById('genderBreakdown').textContent = `Male: ${maleCount} · Female: ${femaleCount}`;
+      document.getElementById('totalRevenue').textContent = formatInr(totalBilling);
+      document.getElementById('remainingSummary').textContent = `Remaining due: ${formatInr(totalRemaining)}`;
+      document.getElementById('reminderPatients').textContent = rows.filter(c => c.set_remind_date).length;
+      document.getElementById('totalPhotosCount').textContent = photoTotal;
+      document.getElementById('resultCount').textContent = `Showing ${sorted.length} of ${rows.length} patient${rows.length === 1 ? '' : 's'}`;
+
+      if (!sorted.length) {
+        body.innerHTML = '';
+        empty.classList.remove('hidden');
+        empty.querySelector('p:first-child').textContent = 'No patient chalans found';
+        empty.querySelector('p:last-child').textContent = 'Try adjusting your search or appliance filter.';
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const canDelete = canDeleteRecords();
+
+      body.innerHTML = sorted.map(c => {
+        const remindMeta = getReminderBadge(c.set_remind_date);
+        const imgCount = Array.isArray(c.customer_images) ? c.customer_images.length : 0;
+        const total = Number(c.total_amount || c.costing || 0);
+        const advance = Number(c.advance_amount || 0);
+        const remaining = Number(c.remaining_amount || 0);
+        const billSub = total > 0
+          ? (remaining === 0 && advance > 0
+              ? `<span class="text-emerald-700 font-semibold">Paid in full</span>`
+              : `Adv: ${formatInr(advance)} · Due: <span class="text-amber-700 font-semibold">${formatInr(remaining)}</span>`)
+          : escapeHtml(c.date || 'No date');
+
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-[1.8fr_1.2fr_1.4fr_1.1fr_1fr_auto] gap-4 px-6 py-4 bg-surface hover:bg-surface-soft transition-colors cursor-pointer items-center"
+            onclick="openDetails(${c.chalan_id})">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-full bg-primary-soft border border-teal-200 text-primary flex items-center justify-center font-bold text-xs shrink-0">
+                ${escapeHtml(initials(c.name))}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <p class="text-ink font-semibold text-sm truncate">${escapeHtml(c.name)}</p>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-surface-strong text-body">#${escapeHtml(c.chalan_id)}</span>
+                </div>
+                <p class="text-xs text-muted mt-0.5">
+                  ${c.age ? `${escapeHtml(c.age)} yrs` : 'Age —'}${c.gender ? ` · ${escapeHtml(c.gender)}` : ''}${imgCount ? ` · 📷 ${imgCount}` : ''}
+                </p>
+              </div>
+            </div>
+
+            <div class="text-sm">
+              <p class="text-ink font-medium">${escapeHtml(c.mobile || '—')}</p>
+              <p class="text-xs text-muted mt-0.5">${escapeHtml(c.city || '—')}</p>
+            </div>
+
+            <div>
+              <span class="inline-block text-xs font-semibold text-primary bg-primary-soft border border-teal-200 px-2.5 py-1 rounded-full">
+                ${escapeHtml(c.problem_type || 'General Orthopaedic')}
+              </span>
+              <p class="text-xs text-muted mt-1 truncate">${c.doc_name ? `Prescribed by ${escapeHtml(c.doc_name)}` : 'Direct shop visit'}</p>
+            </div>
+
+            <div>
+              <p class="text-sm font-bold text-ink">${formatInr(total)}</p>
+              <p class="text-[11px] text-muted mt-0.5">${billSub}</p>
+            </div>
+
+            <div>
+              <p class="text-xs font-semibold text-ink">${escapeHtml(c.set_remind_date || '—')}</p>
+              <p class="text-[11px] ${remindMeta.cls} mt-0.5">${remindMeta.label}</p>
+            </div>
+
+            <div class="flex items-center gap-1.5 lg:justify-end" onclick="event.stopPropagation()">
+              <button onclick="openBill(${c.chalan_id})" title="View / Print / PDF Bill"
+                class="inline-flex items-center gap-1 px-2.5 py-2 rounded-sm border border-teal-200 bg-primary-soft text-primary hover:bg-primary hover:text-white text-xs font-semibold transition-colors cursor-pointer">${ICONS.bill}<span>Bill</span></button>
+              <button onclick="openDetails(${c.chalan_id})" title="View Chalan Details"
+                class="p-2 rounded-sm border border-hairline bg-surface text-muted hover:text-primary hover:border-primary transition-colors cursor-pointer">${ICONS.eye}</button>
+              <button onclick="openForm(${c.chalan_id})" title="Edit Chalan"
+                class="p-2 rounded-sm border border-hairline bg-surface text-muted hover:text-ink hover:border-border-strong transition-colors cursor-pointer">${ICONS.edit}</button>
+              <button onclick="whatsappCustomer(${c.chalan_id})" title="WhatsApp Patient"
+                class="p-2 rounded-sm border border-hairline bg-surface text-muted hover:text-emerald-700 hover:border-emerald-300 transition-colors cursor-pointer">${ICONS.chat}</button>
+              ${canDelete ? `<button onclick="deleteCustomer(${c.chalan_id})" title="Delete Record"
+                class="p-2 rounded-sm border border-hairline bg-surface text-muted hover:text-error-text hover:border-red-300 hover:bg-red-50 transition-colors cursor-pointer">${ICONS.trash}</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', () => renderTable(false));
+    document.getElementById('genderFilter').addEventListener('change', () => renderTable(false));
+    document.getElementById('sortFilter').addEventListener('change', () => renderTable(false));
+
+    document.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeChip = btn.dataset.chip || '';
+        document.querySelectorAll('.chip-btn').forEach(b => {
+          const selected = (b.dataset.chip || '') === activeChip;
+          b.className = selected
+            ? 'chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-primary text-white cursor-pointer'
+            : 'chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-soft border border-hairline text-body hover:border-primary cursor-pointer';
+        });
+        renderTable(false);
+      });
+    });
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('genderFilter').value = '';
+      document.getElementById('sortFilter').value = 'newest';
+      activeChip = '';
+      document.querySelectorAll('.chip-btn').forEach(b => {
+        const selected = (b.dataset.chip || '') === '';
+        b.className = selected
+          ? 'chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-primary text-white cursor-pointer'
+          : 'chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-soft border border-hairline text-body hover:border-primary cursor-pointer';
+      });
+      renderTable(false);
+    }
+
+    // ---------------------------------------------------------------
+    // Details Modal
+    // ---------------------------------------------------------------
+    async function openDetails(id) {
+      const rows = await getCustomers(false);
+      const c = rows.find(r => String(r.chalan_id) === String(id));
+      if (!c) return;
+
+      document.getElementById('detailsAvatar').textContent = initials(c.name);
+      document.getElementById('detailsName').textContent = c.name;
+      document.getElementById('detailsId').textContent = `Chalan #${c.chalan_id} · Date: ${c.date || '—'} · Total: ${formatInr(c.total_amount || c.costing)}`;
+
+      const sections = FIELD_GROUPS.map(group => `
+        <div class="rounded-md border border-hairline bg-surface-soft/50 p-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-primary mb-3">${group.title}</h4>
+          <div class="grid sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
+            ${group.fields.map(key => {
+              const display = (c[key] === '' || c[key] == null) ? '—' : escapeHtml(c[key]);
+              return `
+                <div class="${FIELD_BY_KEY[key].input === 'textarea' ? 'sm:col-span-2' : ''}">
+                  <span class="text-xs text-muted block">${FIELD_BY_KEY[key].label}</span>
+                  <span class="text-sm font-semibold text-ink">${display}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const billingSection = `
+        <div class="rounded-md border border-hairline bg-primary-soft/40 p-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-primary mb-3">4. Billing & GST Breakdown</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+            <div><span class="text-xs text-muted block">Product Amount</span><span class="font-semibold text-ink">${formatInr(c.product_amount)}</span></div>
+            <div><span class="text-xs text-muted block">GST (${Number(c.gst_percent || 0)}%)</span><span class="font-semibold text-ink">${formatInr(c.gst_amount)}</span></div>
+            <div><span class="text-xs text-muted block">Service Charge</span><span class="font-semibold text-ink">${formatInr(c.service_charge)}</span></div>
+            <div><span class="text-xs text-muted block">Total Amount</span><span class="font-bold text-ink">${formatInr(c.total_amount)}</span></div>
+            <div><span class="text-xs text-muted block">Advance Paid</span><span class="font-semibold text-emerald-700">${formatInr(c.advance_amount)}</span></div>
+            <div><span class="text-xs text-muted block">Remaining Amount</span><span class="font-bold ${Number(c.remaining_amount) > 0 ? 'text-amber-700' : 'text-emerald-700'}">${formatInr(c.remaining_amount)}</span></div>
+          </div>
+        </div>
+      `;
+
+      const dbImages = Array.isArray(c.customer_images) ? c.customer_images : [];
+      let imagesHtml = '';
+      if (dbImages.length > 0) {
+        imagesHtml = `
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-primary mb-3">Attached Photos & X-rays (${dbImages.length})</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              ${dbImages.map(img => {
+                const hasValidPath = img.image_path && img.image_path.trim().length > 0;
+                const src = hasValidPath ? `${BASE_URL}${img.image_path}` : '';
+                return `
+                  <div class="border border-hairline rounded-sm overflow-hidden bg-surface-soft">
+                    ${hasValidPath
+                      ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(img.original_name || 'Patient image')}" class="w-full h-28 object-cover cursor-pointer" onclick="window.open('${escapeHtml(src)}', '_blank')">`
+                      : `<div class="w-full h-20 flex items-center justify-center text-xs text-muted px-2 text-center bg-surface-strong">File reference only</div>`
+                    }
+                    <p class="px-2.5 py-1.5 text-[11px] font-medium text-body truncate border-t border-hairline">${escapeHtml(img.original_name || img.image_path || 'Image')}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        imagesHtml = `
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-primary mb-2">Attached Photos</h4>
+            <p class="text-sm text-muted">${escapeHtml(c.images || 'No clinical photos uploaded')}</p>
+          </div>
+        `;
+      }
+
+      const addedByName = c.add_user?.username ? `${c.add_user.username} (#${c.add_uid})` : `User #${c.add_uid}`;
+      document.getElementById('detailsBody').innerHTML =
+        sections +
+        billingSection +
+        imagesHtml +
+        `<p class="text-xs text-muted border-t border-hairline pt-3">Recorded by: <span class="font-semibold text-ink">${escapeHtml(addedByName)}</span></p>`;
+
+      document.getElementById('detailsFooterActions').innerHTML = `
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="window.print()"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-sm border border-hairline bg-surface hover:border-border-strong text-ink text-sm font-semibold cursor-pointer">
+            Print Chalan
+          </button>
+          <button type="button" onclick="closeDetails(); openBill(${c.chalan_id})"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-ink hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer">
+            ${ICONS.bill}
+            Create / View Bill
+          </button>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="closeDetails(); openForm(${c.chalan_id})"
+            class="px-4 py-2 rounded-sm border border-hairline bg-surface hover:border-primary text-ink text-sm font-semibold cursor-pointer">
+            Edit
+          </button>
+          <button type="button" onclick="whatsappCustomer(${c.chalan_id})"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-primary hover:bg-primary-active text-white text-sm font-semibold cursor-pointer">
+            ${ICONS.chat}
+            WhatsApp
+          </button>
+        </div>
+      `;
+
+      document.getElementById('detailsModal').classList.remove('hidden');
+    }
+
+    function closeDetails() {
+      document.getElementById('detailsModal').classList.add('hidden');
+    }
+
+    // ---------------------------------------------------------------
+    // Bill / Tax Invoice Modal (Print, Save/Share PDF, Send WhatsApp)
+    // ---------------------------------------------------------------
+    async function openBill(id) {
+      const rows = await getCustomers(true);
+      const c = rows.find(r => String(r.chalan_id) === String(id));
+      if (!c) return;
+
+      currentBillCustomer = c;
+      lastSavedPdfPath = '';
+      document.getElementById('billPdfStatus').classList.add('hidden');
+      document.getElementById('billModalTitle').textContent = `Bill #BILL-${c.chalan_id} · ${c.name}`;
+
+      const billHtml = window.buildOrthopaedicBillHtml(c);
+      currentBillSheetHtml = billHtml;
+      document.getElementById('billPrintArea').innerHTML = billHtml;
+
+      document.getElementById('billModal').classList.remove('hidden');
+    }
+
+    function closeBillModal() {
+      document.body.classList.remove('printing-bill');
+      document.getElementById('billModal').classList.add('hidden');
+    }
+
+    async function printBill() {
+      if (!currentBillCustomer || !currentBillSheetHtml) return;
+      if (typeof require === 'function') {
+        try {
+          const { ipcRenderer } = require('electron');
+          await ipcRenderer.invoke('open-bill-print-preview', {
+            billHtml: currentBillSheetHtml,
+            title: `Bill #BILL-${currentBillCustomer.chalan_id} · ${currentBillCustomer.name}`,
+          });
+          return;
+        } catch (err) {
+          alert(`Could not open print preview: ${err.message}`);
+        }
+      }
+      document.body.classList.add('printing-bill');
+      setTimeout(() => {
+        window.print();
+        document.body.classList.remove('printing-bill');
+      }, 60);
+    }
+
+    async function saveAndShareBillPdf() {
+      if (!currentBillCustomer || !currentBillSheetHtml) return;
+      const btn = document.getElementById('saveBillPdfBtn');
+      const statusBox = document.getElementById('billPdfStatus');
+      const statusText = document.getElementById('billPdfStatusText');
+      const safeCustomerName = String(currentBillCustomer.name || 'Patient').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+      const filename = `Yogi-Bill-Chalan-${currentBillCustomer.chalan_id}-${safeCustomerName || 'Patient'}.pdf`;
+
+      if (typeof require === 'function') {
+        try {
+          const { ipcRenderer } = require('electron');
+          btn.disabled = true;
+          btn.textContent = 'Generating PDF...';
+          const result = await ipcRenderer.invoke('save-bill-pdf', {
+            filename,
+            billHtml: currentBillSheetHtml,
+          });
+
+          if (!result.canceled && result.filePath) {
+            lastSavedPdfPath = result.filePath;
+            statusText.textContent = `PDF saved: ${result.filePath}`;
+            statusBox.classList.remove('hidden');
+          }
+        } catch (err) {
+          alert(`Could not generate PDF: ${err.message}`);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/>
+            </svg>
+            Save / Share PDF
+          `;
+        }
+      } else {
+        printBill();
+      }
+    }
+
+    async function openSavedPdf() {
+      if (!lastSavedPdfPath || typeof require !== 'function') return;
+      const { ipcRenderer } = require('electron');
+      await ipcRenderer.invoke('open-file-path', lastSavedPdfPath);
+    }
+
+    async function revealSavedPdf() {
+      if (!lastSavedPdfPath || typeof require !== 'function') return;
+      const { ipcRenderer } = require('electron');
+      await ipcRenderer.invoke('show-file-in-folder', lastSavedPdfPath);
+    }
+
+    async function sendBillViaWhatsApp() {
+      if (!currentBillCustomer) return;
+      const query = new URLSearchParams({
+        customer: String(currentBillCustomer.chalan_id),
+        template: 'bill',
+      });
+
+      if (lastSavedPdfPath) {
+        query.set('pdf', lastSavedPdfPath);
+      } else if (typeof require === 'function' && currentBillSheetHtml) {
+        try {
+          const { ipcRenderer } = require('electron');
+          const safeName = String(currentBillCustomer.name || 'Patient').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+          const pdfRes = await ipcRenderer.invoke('generate-bill-pdf-file', {
+            billHtml: currentBillSheetHtml,
+            filename: `Yogi-Bill-Chalan-${currentBillCustomer.chalan_id}-${safeName || 'Patient'}.pdf`,
+          });
+          if (pdfRes?.filePath) {
+            query.set('pdf', pdfRes.filePath);
+          }
+        } catch {
+          // WhatsApp page will also generate PDF on demand
+        }
+      }
+
+      window.location.href = `./whatsapp.html?${query.toString()}`;
+    }
+
+    // ---------------------------------------------------------------
+    // Add / Edit Form + 4th Billing & GST Calculator
+    // ---------------------------------------------------------------
+    function applyQuickGst(rate) {
+      const gstInput = document.getElementById('billGstPercent');
+      if (gstInput) {
+        gstInput.value = rate;
+        recalculateBilling('percent');
+      }
+    }
+
+    function recalculateBilling(source = 'percent') {
+      const productEl = document.getElementById('billProductAmount');
+      const gstPctEl = document.getElementById('billGstPercent');
+      const gstAmtEl = document.getElementById('billGstAmount');
+      const serviceEl = document.getElementById('billServiceCharge');
+      const totalEl = document.getElementById('billTotalAmount');
+      const advanceEl = document.getElementById('billAdvanceAmount');
+      const remainingEl = document.getElementById('billRemainingAmount');
+
+      if (!productEl) return;
+
+      const productAmt = Math.max(0, Number(productEl.value || 0));
+      let gstPct = Math.max(0, Number(gstPctEl.value || 0));
+      let gstAmt = Math.max(0, Number(gstAmtEl.value || 0));
+      const serviceAmt = Math.max(0, Number(serviceEl.value || 0));
+      const advanceAmt = Math.max(0, Number(advanceEl.value || 0));
+
+      if (source === 'gst_amount') {
+        gstPct = productAmt > 0 ? Number(((gstAmt / productAmt) * 100).toFixed(2)) : 0;
+        gstPctEl.value = gstPct;
+      } else if (source === 'percent') {
+        gstAmt = Number(((productAmt * gstPct) / 100).toFixed(2));
+        gstAmtEl.value = gstAmt;
+      }
+
+      const totalAmt = Number((productAmt + gstAmt + serviceAmt).toFixed(2));
+      const remainingAmt = Number(Math.max(0, totalAmt - advanceAmt).toFixed(2));
+
+      totalEl.value = totalAmt;
+      remainingEl.value = remainingAmt;
+
+      document.getElementById('calcSummaryProduct').textContent = formatInr(productAmt);
+      document.getElementById('calcSummaryGst').textContent = formatInr(gstAmt);
+      document.getElementById('calcSummaryService').textContent = formatInr(serviceAmt);
+      document.getElementById('calcSummaryTotal').textContent = formatInr(totalAmt);
+      document.getElementById('calcSummaryAdvance').textContent = formatInr(advanceAmt);
+
+      const pill = document.getElementById('calcPaymentStatusPill');
+      if (totalAmt === 0) {
+        pill.textContent = 'No Billing Entered';
+        pill.className = 'px-3 py-1 rounded-full font-bold bg-surface-strong text-muted';
+      } else if (remainingAmt <= 0) {
+        pill.textContent = 'Paid in Full';
+        pill.className = 'px-3 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800';
+      } else {
+        pill.textContent = `Remaining: ${formatInr(remainingAmt)}`;
+        pill.className = 'px-3 py-1 rounded-full font-bold bg-amber-100 text-amber-800';
+      }
+    }
+
+    async function openForm(id) {
+      editingId = id ?? null;
+      submitIntent = 'save';
+      selectedImages = [];
+      editingExistingImages = [];
+      document.getElementById('imagePreview').innerHTML = '';
+      document.getElementById('imageErrors').innerHTML = '';
+      document.getElementById('formErrorBanner').classList.add('hidden');
+
+      let record = {};
+      if (editingId) {
+        const rows = await getCustomers(false);
+        record = rows.find(r => String(r.chalan_id) === String(editingId)) || {};
+        editingExistingImages = Array.isArray(record.customer_images) ? record.customer_images : [];
+      } else {
+        record = {
+          date: todayIsoDate(),
+          product_amount: 0,
+          gst_percent: 0,
+          gst_amount: 0,
+          service_charge: 0,
+          total_amount: 0,
+          advance_amount: 0,
+          remaining_amount: 0,
+        };
+      }
+
+      document.getElementById('formTitle').textContent = editingId
+        ? `Update Patient Chalan #${editingId}`
+        : 'New Patient Chalan';
+
+      renderExistingImages();
+
+      const renderControl = (f, value) => {
+        const safeValue = escapeHtml(value ?? '');
+        if (f.input === 'textarea') {
+          return `<textarea name="${f.key}" rows="2" placeholder="${escapeHtml(f.placeholder || '')}" class="field-input resize-y" ${f.required ? 'required' : ''}>${safeValue}</textarea>`;
+        }
+        if (f.input === 'select') {
+          return `<select name="${f.key}" class="field-input">
+            <option value="">Select</option>
+            ${f.options.map(o => `<option value="${o}" ${String(value ?? '') === o ? 'selected' : ''}>${o.charAt(0).toUpperCase() + o.slice(1)}</option>`).join('')}
+          </select>`;
+        }
+        const listAttr = f.list ? `list="${f.list}"` : '';
+        return `<input type="${f.input}" name="${f.key}" value="${safeValue}" ${listAttr} placeholder="${escapeHtml(f.placeholder || '')}" class="field-input" ${f.required ? 'required' : ''}>`;
+      };
+
+      const nameField = FIELD_BY_KEY.name;
+      const nameHtml = `
+        <div>
+          <label class="block text-sm font-bold text-ink mb-1.5">${nameField.label} <span class="text-error-text">*</span></label>
+          ${renderControl(nameField, record.name ?? '')}
+        </div>
+      `;
+
+      const groupsHtml = FIELD_GROUPS.map(group => `
+        <div class="border-t border-hairline pt-5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-primary mb-4">${group.title}</h4>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${group.fields.map(key => {
+              const f = FIELD_BY_KEY[key];
+              const value = record[key] ?? '';
+              const wide = (f.input === 'textarea' || key === 'problem_type') ? 'sm:col-span-2 lg:col-span-3' : '';
+              return `
+                <div class="${wide}">
+                  <label class="block text-xs font-semibold text-body mb-1.5">${f.label}</label>
+                  ${renderControl(f, value)}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('formFields').innerHTML = nameHtml + groupsHtml;
+
+      document.getElementById('billProductAmount').value = Number(record.product_amount ?? 0);
+      document.getElementById('billGstPercent').value = Number(record.gst_percent ?? 0);
+      document.getElementById('billGstAmount').value = Number(record.gst_amount ?? 0);
+      document.getElementById('billServiceCharge').value = Number(record.service_charge ?? 0);
+      document.getElementById('billTotalAmount').value = Number(record.total_amount ?? 0);
+      document.getElementById('billAdvanceAmount').value = Number(record.advance_amount ?? 0);
+      document.getElementById('billRemainingAmount').value = Number(record.remaining_amount ?? 0);
+      recalculateBilling('init');
+
+      document.getElementById('formModal').classList.remove('hidden');
+    }
+
+    function renderExistingImages() {
+      const section = document.getElementById('existingImagesSection');
+      const grid = document.getElementById('existingImagesGrid');
+      if (!editingId || !editingExistingImages.length) {
+        section.classList.add('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+
+      section.classList.remove('hidden');
+      grid.innerHTML = editingExistingImages.map(img => {
+        const hasValidPath = img.image_path && img.image_path.trim().length > 0;
+        const src = hasValidPath ? `${BASE_URL}${img.image_path}` : '';
+        return `
+          <div class="relative border border-hairline rounded-sm overflow-hidden bg-surface-soft">
+            ${hasValidPath
+              ? `<img src="${escapeHtml(src)}" class="w-full h-24 object-cover">`
+              : `<div class="w-full h-24 flex items-center justify-center text-[11px] text-muted px-2 text-center bg-surface-strong">${escapeHtml(img.original_name || 'Saved reference')}</div>`
+            }
+            <button type="button" onclick="deleteSavedImage(${img.image_id})"
+              class="absolute top-1.5 right-1.5 bg-white border border-hairline text-error-text rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shadow-sm hover:bg-red-50 cursor-pointer">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function deleteSavedImage(imageId) {
+      if (!editingId || !confirm('Remove this saved photo?')) return;
+      try {
+        const res = await fetch(`${BASE_URL}/customers/${editingId}/images/${imageId}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('Failed to remove image');
+        editingExistingImages = editingExistingImages.filter(img => img.image_id !== imageId);
+        renderExistingImages();
+        await renderTable(true);
+      } catch {
+        alert('Could not remove photo.');
+      }
+    }
+
+    function closeForm() {
+      stopCamera();
+      document.getElementById('formModal').classList.add('hidden');
+      document.getElementById('customerForm').reset();
+    }
+
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+      const saveBtn = document.getElementById('savePatientBtn');
+      const saveBillBtn = document.getElementById('saveAndBillBtn');
+      const errorBanner = document.getElementById('formErrorBanner');
+      errorBanner.classList.add('hidden');
+
+      const data = new FormData(event.target);
+      const record = {};
+
+      for (const f of FORM_FIELDS) {
+        const raw = data.get(f.key);
+        const val = typeof raw === 'string' ? raw.trim() : raw;
+        if (val !== '' && val != null) {
+          record[f.key] = f.input === 'number' ? Number(val) : val;
+        } else if (editingId && !f.required) {
+          record[f.key] = null;
+        }
+      }
+
+      const productAmount = Math.max(0, Number(document.getElementById('billProductAmount').value || 0));
+      const gstPercent = Math.max(0, Number(document.getElementById('billGstPercent').value || 0));
+      const gstAmount = Math.max(0, Number(document.getElementById('billGstAmount').value || 0));
+      const serviceCharge = Math.max(0, Number(document.getElementById('billServiceCharge').value || 0));
+      const totalAmount = Number((productAmount + gstAmount + serviceCharge).toFixed(2));
+      const advanceAmount = Math.max(0, Number(document.getElementById('billAdvanceAmount').value || 0));
+      const remainingAmount = Number(Math.max(0, totalAmount - advanceAmount).toFixed(2));
+
+      const billingPayload = {
+        product_amount: productAmount,
+        gst_percent: gstPercent,
+        gst_amount: gstAmount,
+        service_charge: serviceCharge,
+        total_amount: totalAmount,
+        advance_amount: advanceAmount,
+        remaining_amount: remainingAmount,
+      };
+
+      Object.assign(record, billingPayload, {
+        costing: Math.round(totalAmount),
+      });
+
+      if (!editingId) {
+        const user = getCurrentUser();
+        if (user?.user_id) {
+          record.add_uid = Number(user.user_id);
+        }
+      }
+
+      if (selectedImages.length > 0) {
+        record.images = selectedImages.map(f => f.name).join(', ');
+      }
+
+      const url = editingId ? `${BASE_URL}/customers/${editingId}` : `${BASE_URL}/customers`;
+      const method = editingId ? 'PATCH' : 'POST';
+
+      saveBtn.disabled = true;
+      saveBillBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record),
+        });
+        const saved = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = Array.isArray(saved.message) ? saved.message.join(', ') : (saved.message || `API returned ${res.status}`);
+          throw new Error(msg);
+        }
+
+        const savedId = editingId || saved.chalan_id;
+        saveBillingCacheEntry(savedId, billingPayload);
+
+        if (selectedImages.length > 0 && savedId) {
+          const uploadForm = new FormData();
+          selectedImages.forEach(file => uploadForm.append('images', file));
+          const imgRes = await fetch(`${BASE_URL}/customers/${savedId}/images`, {
+            method: 'POST',
+            body: uploadForm,
+          });
+          if (!imgRes.ok) {
+            console.warn('Patient saved, but image upload failed with status', imgRes.status);
+          }
+        }
+
+        const shouldOpenBill = submitIntent === 'bill';
+        closeForm();
+        await renderTable(true);
+        if (shouldOpenBill && savedId) {
+          await openBill(savedId);
+        }
+      } catch (err) {
+        errorBanner.classList.remove('hidden');
+        errorBanner.textContent = `Could not save chalan: ${err.message}`;
+      } finally {
+        saveBtn.disabled = false;
+        saveBillBtn.disabled = false;
+        saveBtn.textContent = 'Save Chalan';
+      }
+    }
+
+    async function deleteCustomer(id) {
+      if (!canDeleteRecords()) {
+        alert('Only a superadmin user can delete patient records.');
+        return;
+      }
+      if (!confirm(`Delete Chalan #${id}?`)) return;
+
+      const user = getCurrentUser();
+      const qs = user?.user_id ? `?delete_uid=${encodeURIComponent(user.user_id)}` : '';
+      try {
+        const res = await fetch(`${BASE_URL}/customers/${id}${qs}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error(`API returned ${res.status}`);
+        await renderTable(true);
+      } catch {
+        alert(`Could not delete record — check API at ${BASE_URL}.`);
+      }
+    }
+
+    function whatsappCustomer(id) {
+      window.location.href = `./whatsapp.html?customer=${id}`;
+    }
+
+    // ---------------------------------------------------------------
+    // Image Upload & Live Camera
+    // ---------------------------------------------------------------
+    function handleImageSelect(event) {
+      const files = Array.from(event.target.files);
+      const errors = [];
+
+      files.forEach(file => {
+        if (file.size > MAX_IMAGE_SIZE) {
+          errors.push(`${file.name} is ${(file.size / 1024 / 1024).toFixed(1)}MB — over the 2MB limit, skipped.`);
+          return;
+        }
+        const alreadyAdded = selectedImages.some(f => f.name === file.name && f.size === file.size);
+        if (!alreadyAdded) selectedImages.push(file);
+      });
+
+      document.getElementById('imageErrors').innerHTML = errors.map(e => `<p>${escapeHtml(e)}</p>`).join('');
+      event.target.value = '';
+      renderImagePreviews();
+    }
+
+    function renderImagePreviews() {
+      const container = document.getElementById('imagePreview');
+      container.innerHTML = '';
+      selectedImages.forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'relative';
+          wrapper.innerHTML = `
+            <img src="${e.target.result}" class="w-full h-24 object-cover border border-hairline rounded-sm">
+            <button type="button" onclick="removeImage(${index})"
+              class="absolute -top-2 -right-2 bg-surface border border-hairline text-ink rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shadow-sm hover:bg-surface-soft cursor-pointer">✕</button>
+          `;
+          container.appendChild(wrapper);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function removeImage(index) {
+      selectedImages.splice(index, 1);
+      renderImagePreviews();
+    }
+
+    let cameraStream = null;
+
+    async function startCamera() {
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        document.getElementById('cameraPreview').srcObject = cameraStream;
+        document.getElementById('cameraPanel').classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('imageErrors').innerHTML = `<p>Could not access camera: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+      document.getElementById('cameraPanel').classList.add('hidden');
+    }
+
+    function cancelCamera() {
+      stopCamera();
+    }
+
+    function capturePhoto() {
+      const video = document.getElementById('cameraPreview');
+      const canvas = document.getElementById('cameraCanvas');
+      const targetWidth = 640;
+      const scale = targetWidth / (video.videoWidth || targetWidth);
+      canvas.width = targetWidth;
+      canvas.height = Math.round((video.videoHeight || 480) * scale);
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const file = new File([blob], `capture-${Date.now()}.jpg`, { type: 'image/jpeg' });
+        selectedImages.push(file);
+        renderImagePreviews();
+        stopCamera();
+      }, 'image/jpeg', 0.8);
+    }
+
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      closeDetails();
+      closeForm();
+      closeBillModal();
+    });
+
+    (async function initPage() {
+      await renderTable(true);
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('new') === '1') {
+        openForm();
+      } else if (params.get('bill')) {
+        openBill(params.get('bill'));
+      } else if (params.get('view')) {
+        openDetails(params.get('view'));
+      }
+
+      if (typeof startYogiAutoSync === 'function') {
+        startYogiAutoSync({
+          intervalMs: 10000,
+          onSync: syncCustomersInBackground,
+        });
+      }
+    })();
+  </script>
+
+</body>
+
+</html>

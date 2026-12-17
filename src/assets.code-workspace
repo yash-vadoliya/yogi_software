@@ -1,0 +1,17 @@
+{
+	"folders": [
+		{
+			"path": "assets"
+		},
+		{
+			"path": "components"
+		},
+		{
+			"path": "css"
+		},
+		{
+			"path": "pages"
+		}
+	],
+	"settings": {}
+}

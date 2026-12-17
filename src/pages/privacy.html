@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — Yogi Orthopaedic Appliances</title>
+  <link rel="stylesheet" href="../css/output.css">
+  <link rel="stylesheet" href="../css/app.css">
+  <link rel="icon" type="image/x-icon" href="../assets/yogi.ico">
+</head>
+
+<body class="min-h-screen bg-canvas text-ink font-sans flex flex-col lg:flex-row">
+
+  <div id="sidebarMount"></div>
+
+  <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+    <main class="flex-1 w-full max-w-5xl mx-auto px-5 sm:px-8 py-8 space-y-6">
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-hairline">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-primary">Patient & Shop Data Protection</span>
+          <h1 class="text-2xl sm:text-3xl font-bold text-ink mt-1">Privacy Policy</h1>
+          <p class="mt-1 text-sm text-muted">Yogi Orthopaedic Appliances &amp; Medical Shop — Desktop Software &amp; Mobile App</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a href="./terms.html"
+            class="inline-flex items-center justify-center px-4 py-2.5 rounded-sm border border-hairline bg-surface text-sm font-semibold text-primary hover:border-primary transition-colors">
+            Terms &amp; Conditions
+          </a>
+          <a id="legalBackBtn" href="./Dashboard.html"
+            class="inline-flex items-center justify-center px-4 py-2.5 rounded-sm border border-hairline bg-surface text-sm font-semibold text-ink hover:border-primary transition-colors">
+            ← Back to Dashboard
+          </a>
+        </div>
+      </div>
+
+      <article class="bg-surface border border-hairline rounded-xl shadow-card p-6 sm:p-8 space-y-6 text-sm leading-relaxed text-body">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-hairline text-xs text-muted">
+          <span>Applies to: <strong class="text-ink">Yogi Orthopaedic Desktop Software &amp; Flutter Mobile Application</strong></span>
+          <span>Developer: <strong class="text-primary">Silverlines</strong> · Effective: December 2026</span>
+        </div>
+
+        <section class="space-y-2">
+          <h2 class="text-base font-bold text-ink">1. Information We Collect &amp; Store</h2>
+          <p>
+            To deliver clinical fitting management and invoicing services across the desktop software and mobile app, the
+            platform stores patient details entered by authorized staff: patient name, age, gender, mobile number, city
+            and address, orthopaedic appliance requirement, referring doctor name, clinical fitting notes, uploaded
+            X-ray or fitting photographs, billing figures (product cost, GST, service charge, advance, remaining due),
+            follow-up reminder dates, and authorized staff login accounts.
+          </p>
+        </section>
+
+        <section class="space-y-2">
+          <h2 class="text-base font-bold text-ink">2. How Data Is Used</h2>
+          <p>
+            Stored patient and billing records are used exclusively to manage orthopaedic chalans, calculate GST
+            invoices, display print-ready A4 bills, track fitting follow-ups, synchronize records between your shop
+            computers and mobile devices, and generate offline CSV backups. Patient information is never sold, shared
+            with advertisers, or used for unrelated marketing.
+          </p>
+        </section>
+
+        <section class="space-y-2">
+          <h2 class="text-base font-bold text-ink">3. Camera, Local Storage &amp; WhatsApp Integration</h2>
+          <p>
+            Camera and file permissions on desktop or mobile are used solely when staff capture or attach clinical fitting
+            images or export bill PDFs. WhatsApp Web session data (`persist:whatsapp`) remains strictly on the user's
+            local device so staff do not need to re-scan the QR code repeatedly. Bill PDFs and messages are only sent
+            when a staff member explicitly triggers sharing.
+          </p>
+        </section>
+
+        <section class="space-y-2">
+          <h2 class="text-base font-bold text-ink">4. Credential Security &amp; Access Control</h2>
+          <p>
+            Staff authentication relies on hashed credentials (`bcrypt`) and signed session tokens. Where recoverable
+            credential inspection is enabled for shop administration, access is restricted solely to authenticated
+            <strong>Superadmin</strong> accounts and excluded from CSV backup downloads.
+          </p>
+        </section>
+
+        <section class="space-y-2">
+          <h2 class="text-base font-bold text-ink">5. Data Retention, CSV Backups &amp; Contact</h2>
+          <p>
+            Shop records remain on your designated shop server until deactivated or updated by authorized administrators.
+            Administrators can export a full CSV copy anytime via <strong>Settings &amp; Backup</strong>. For software
+            privacy or technical support inquiries, please contact Yogi Orthopaedic Shop administration or the developer,
+            <strong>Silverlines</strong>.
+          </p>
+        </section>
+      </article>
+
+    </main>
+
+    <app-footer></app-footer>
+  </div>
+
+  <script src="../api.config.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/footer.js"></script>
+  <script>
+    (function initLegalNav() {
+      let user = null;
+      try {
+        user = JSON.parse(localStorage.getItem('yogi_user') || 'null');
+      } catch {
+        user = null;
+      }
+      const mount = document.getElementById('sidebarMount');
+      const backBtn = document.getElementById('legalBackBtn');
+      if (user) {
+        mount.innerHTML = '<app-header></app-header>';
+        if (backBtn) {
+          backBtn.href = './Dashboard.html';
+          backBtn.textContent = '← Back to Dashboard';
+        }
+      } else {
+        if (backBtn) {
+          backBtn.href = './login.html';
+          backBtn.textContent = '← Back to Sign in';
+        }
+      }
+    })();
+  </script>
+</body>
+
+</html>
