@@ -91,7 +91,7 @@ npm install
 ### 2. Configure Backend API URL
 Open [src/api.config.js](src/api.config.js) and set `DEFAULT_BASE_URL` to your running NestJS backend URL (or update it directly from **Server settings** on the Sign-in screen):
 ```js
-const DEFAULT_BASE_URL = 'http://45.88.189.93:10004';
+const DEFAULT_BASE_URL = 'http://localhost:1000';
 ```
 
 ### 3. Build Tailwind CSS (Required after CSS/HTML class edits)
