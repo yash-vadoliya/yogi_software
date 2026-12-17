@@ -1,4 +1,4 @@
-const DEFAULT_BASE_URL = 'http://45.88.189.93:10004';
+const DEFAULT_BASE_URL = //Hear add your backend url
 
 function getStoredBaseUrl() {
   try {
